@@ -27,13 +27,13 @@ function Home({go}){
   if(!(code&&f.me))throw Error('Enter the join code and your name')
   const {data:t}=await db.from('trips').select().eq('code',code.trim().toUpperCase()).maybeSingle()
   if(!t)throw Error('No trip with that code')
-  const {data:m}=await db.from('members').insert({trip_id:t.id,name:f.me}).select().single()
+  const {data:m}=await db.from('members').insert({trip_id:t.id,name:f.me,...(f.jd?{joined_at:f.jd+'T00:00:00Z'}:{})}).select().single()
   localStorage['me_'+t.id]=m.id;go(t.id)})
  return <main><h2>🧭 TripSplit</h2><div className="card"><h3>Your name</h3><input placeholder="e.g. Aman" onChange={set('me')}/></div>
  <div className="card"><h3>Create a trip</h3><input placeholder="Trip name" onChange={set('name')}/><div className="row"><input placeholder="Origin" onChange={set('origin')}/><input placeholder="Destination" onChange={set('dest')}/></div>
  <div className="row"><input type="date" onChange={set('start')}/><input type="date" onChange={set('end')}/><select value={f.cur} onChange={set('cur')}>{['INR','USD','EUR','GBP','AED'].map(c=><option key={c}>{c}</option>)}</select></div>
  <button disabled={busy} onClick={create}>{busy?'Please wait…':'Create trip'}</button></div>
- <div className="card"><h3>Join with a code</h3><input placeholder="Join code" value={code} onChange={e=>setCode(e.target.value)}/><button disabled={busy} onClick={join}>Join trip</button></div>
+ <div className="card"><h3>Join with a code</h3><input placeholder="Join code" value={code} onChange={e=>setCode(e.target.value)}/><small>Joined the trip on (optional, empty = today)</small><input type="date" onChange={set('jd')}/><button disabled={busy} onClick={join}>Join trip</button></div>
  {err&&<p className="neg">⚠️ {err}</p>}</main>
 }
 
@@ -97,8 +97,8 @@ function Balances({t,ms,es,admin,fmt,load}){
  const b=balances(ms,es)
  return <>{ms.map(m=><div className="card" key={m.id}><div className="row"><div><b>{m.name}</b> {m.role==='admin'&&'👑'}<br/><small>joined {m.joined_at.slice(0,10)}{m.left_at&&` · left ${m.left_at.slice(0,10)}`}</small></div>
  <b className={b[m.id]>=0?'pos s':'neg s'}>{b[m.id]>=0?'is owed ':'owes '}{fmt(Math.abs(b[m.id]))}</b></div>
- {admin&&!t.closed&&<div className="row"><button className="g" onClick={()=>{const v=prompt('Join date (YYYY-MM-DD)',m.joined_at.slice(0,10));v&&upd('members',m.id,{joined_at:v+'T00:00:00Z'},load)}}>Set join date</button>
- <button className="g" onClick={()=>upd('members',m.id,{left_at:m.left_at?null:new Date().toISOString()},load)}>{m.left_at?'Mark active':'Mark left'}</button>
+ {admin&&!t.closed&&<div className="row"><button className="g" onClick={()=>{const v=prompt('Join date (YYYY-MM-DD)',m.joined_at.slice(0,10));/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&upd('members',m.id,{joined_at:v+'T00:00:00Z'},load)}}>Set join date</button>
+ <button className="g" onClick={()=>{if(m.left_at)return upd('members',m.id,{left_at:null},load);const v=prompt('Left on (YYYY-MM-DD). Not charged for expenses after this date.',new Date().toISOString().slice(0,10));/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&upd('members',m.id,{left_at:v+'T00:00:00Z'},load)}}>{m.left_at?'Mark active':'Set leave date'}</button>
  {m.role!=='admin'&&<button className="g" onClick={()=>upd('members',m.id,{role:'admin'},load)}>Make admin</button>}</div>}</div>)}</>
 }
 
