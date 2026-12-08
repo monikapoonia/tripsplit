@@ -1,3 +1,1 @@
-{"name":"tripsplit","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node src/logic.test.mjs"},
-"dependencies":{"@supabase/supabase-js":"^2.45.0","leaflet":"^1.9.4","react":"^18.3.1","react-dom":"^18.3.1","recharts":"^2.12.7"},
-"devDependencies":{"@vitejs/plugin-react":"^4.3.1","vite":"^5.4.0"}}
+{"name":"tripsplit","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node src/logic.test.mjs"},"dependencies":{"@supabase/supabase-js":"^2.45.0","leaflet":"^1.9.4","react":"^18.3.1","react-dom":"^18.3.1","recharts":"^2.12.7"},"devDependencies":{"@vitejs/plugin-react":"^4.3.1","prettier":"^3.10.2","vite":"^5.4.0"}}
